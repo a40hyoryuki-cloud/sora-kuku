@@ -30,7 +30,10 @@ const roomOpen = () => true;   // くくのへや（歌・九九あそび）は 
 //   （1つずつ ダウンロードすると 待ちが 出るため。読みこみ前は ふつうの再生で 代わりに）
 const ZIDS = (() => {
   const ids = ["st1","st2","st3","st4","st5","tapcount","zenbude","noseru","tobi","retsu","kurutto","kuku","kakeru","wa",
-    "ok1","ok2","ok3","ok4","ok5","ng","ooi","dekita","lvup","max","stamp","newstage","allmax","start","kukuopen","okaeri"];
+    "ok1","ok2","ok3","ok4","ok5","ng","ooi","dekita","lvup","max","stamp","newstage","allmax","start","kukuopen","okaeri",
+    "m_s1","m_s2","m_s3","m_s4","m_hit","m_combo","m_miss","m_win","m_bosswin","m_bosslose","m_gold","m_review","m_reviewdone",
+    "m_newworld","m_damage","m_next","m_songdone","m_filldone","m_zakodone","m_tsuzuki","m_hyou","m_nokori",
+    "m_w1","m_w2","m_w3","m_w4","m_w5","m_w6","m_w7","m_w8","m_w9"];
   for (let n = 1; n <= 81; n++) ids.push("n" + n);
   for (let n = 1; n <= 9; n++) ids.push("kozu" + n, "sara" + n);
   const prod = new Set();
@@ -215,15 +218,35 @@ async function startGame(){
 async function loop(id){
   while (alive(id)) {
     const L = G.lv[GS], q = makeQ(GS, L);
-    qCount++;
+    qCount++; firstTry = true;
     const ok = await [null, qCount1, qMake, qSkip, qArray, qKuku][GS](q, id);
     if (!ok || !alive(id)) return;
-    await gain(id);
+    if (firstTry) await gain(id);                          // まちがえずに こたえたときだけ けいけんち
+    else { toast("つぎは いっかいで あてよう！", 1400); await sleep(900); }
     if (!alive(id)) return;
     await sleep(150);
   }
 }
 function item(){ return pickIn(unlockedItems()); }
+let firstTry = true;                                     // この問題で まだ まちがえていない
+// とびかぞえ：「つぎの かず、いくつ？」を 3つから えらぶ（合計を 見せない）
+function chooseNext(total, a, id){
+  return new Promise(res => {
+    const box = $("#gAns"); box.innerHTML = "";
+    const opts = new Set([total]);
+    [total + 1, total - 1, total + a, total - a + 1, total + 2].sort(() => Math.random() - .5)
+      .forEach(x => { if (x > 0 && opts.size < 3) opts.add(x); });
+    [...opts].sort(() => Math.random() - .5).forEach(x => {
+      const b = document.createElement("button"); b.textContent = x;
+      b.onclick = () => {
+        if (!alive(id) || b.classList.contains("ng")) return;
+        if (x === total) { box.innerHTML = ""; res(true); }
+        else { firstTry = false; sfx("ng"); b.classList.add("ng", "shake"); z("ng"); }
+      };
+      box.appendChild(b);
+    });
+  });
+}
 
 // こたえボタン → せいかいで true
 function askAnswer(q, id, onPick){
@@ -239,7 +262,7 @@ function askAnswer(q, id, onPick){
           [...box.children].forEach(c => { if (c !== b) c.classList.add("ng"); });
           res(true);
         } else {
-          sfx("ng"); b.classList.add("ng", "shake"); z("ng", "おしい");
+          firstTry = false; sfx("ng"); b.classList.add("ng", "shake"); z("ng", "おしい");
         }
       };
       box.appendChild(b);
@@ -320,25 +343,25 @@ async function qSkip(q, id){
   const it = item(), area = $("#gArea");
   area.innerHTML = ""; $("#gAns").innerHTML = "";
   setEq(`${it} ${q.a}こずつ・おさら ${q.b}まい`, `ぜんぶで <span class="q">？</span>`);
-  let k = 0, resolve;
+  let k = 0, busy = false, resolve;
   const done = new Promise(r => resolve = r);
   for (let p = 0; p < q.b; p++) {
     const pl = document.createElement("div"); pl.className = "plate dim " + plateClass(q.b, q.a);
     pl.innerHTML = `<span class="it">${it}</span>`.repeat(q.a);
-    pl.onclick = () => {
-      if (!alive(id) || pl.classList.contains("lit")) return;
-      k++; pl.classList.remove("dim"); pl.classList.add("lit");
-      pl.insertAdjacentHTML("beforeend", `<span class="tot">${q.a * k}</span>`);
-      z("n" + q.a * k);
+    pl.onclick = async () => {
+      if (!alive(id) || busy || pl.classList.contains("lit")) return;
+      busy = true; k++; pl.classList.remove("dim"); pl.classList.add("lit");
+      const tot = q.a * k;
+      if (k > 1) { if (k === 2 && qCount === 1) z("m_next"); await chooseNext(tot, q.a, id); if (!alive(id)) return; }
+      pl.insertAdjacentHTML("beforeend", `<span class="tot">${tot}</span>`);
+      z("n" + tot); busy = false;
       if (k === q.b) resolve();
     };
     area.appendChild(pl);
   }
   if (qCount === 1) z("tobi", "おさらを じゅんばんに タッチするのだ");
   await done; if (!alive(id)) return false;
-  await sleep(250); if (!alive(id)) return false;
-  z("zenbude", "ぜんぶで いくつ");
-  await askAnswer(q, id); if (!alive(id)) return false;
+  await sleep(500); if (!alive(id)) return false;
   await reveal(q, id);
   return alive(id);
 }
@@ -349,15 +372,18 @@ async function qArray(q, id){
   area.innerHTML = ""; $("#gAns").innerHTML = "";
   setEq(`${an} ${q.a}ひきずつ ${q.b}れつ`, `ぜんぶで <span class="q">？</span>`);
   const arr = document.createElement("div"); arr.className = "arr";
-  let k = 0, resolve;
+  let k = 0, busy = false, resolve;
   const done = new Promise(r => resolve = r);
   for (let r = 0; r < q.b; r++) {
     const row = document.createElement("div"); row.className = "arow";
     row.innerHTML = `<span>${an}</span>`.repeat(q.a);
-    row.onclick = () => {
-      if (!alive(id) || row.classList.contains("lit")) return;
-      k++; row.classList.add("lit"); row.insertAdjacentHTML("beforeend", `<i class="tot">${q.a * k}</i>`);
-      z("n" + q.a * k);
+    row.onclick = async () => {
+      if (!alive(id) || busy || row.classList.contains("lit")) return;
+      busy = true; k++; row.classList.add("lit");
+      const tot = q.a * k;
+      if (k > 1) { if (k === 2 && qCount === 1) z("m_next"); await chooseNext(tot, q.a, id); if (!alive(id)) return; }
+      row.insertAdjacentHTML("beforeend", `<i class="tot">${tot}</i>`);
+      z("n" + tot); busy = false;
       if (k === q.b) resolve();
     };
     arr.appendChild(row);
@@ -365,9 +391,7 @@ async function qArray(q, id){
   area.appendChild(arr);
   if (qCount === 1) z("retsu", "いちれつずつ タッチするのだ");
   await done; if (!alive(id)) return false;
-  await sleep(250); if (!alive(id)) return false;
-  z("zenbude", "ぜんぶで いくつ");
-  await askAnswer(q, id); if (!alive(id)) return false;
+  await sleep(500); if (!alive(id)) return false;
   await reveal(q, id); if (!alive(id)) return false;
   // ときどき くるっと まわして おなじ かず
   if (qCount % 3 === 0 && q.a !== q.b) {
@@ -454,4 +478,5 @@ renderGameHome();
 
 // テスト用（ブラウザから 状態を みる）
 window.__game = { G, total, need, makeQ, get GS(){ return GS; } }; window.ZBX = () => ZB;
+window.GZ = { z, zSeq, preloadZ, yomi, confetti, showLv, stopZ };   // 九九マスター（master.js）で 使う
 })();

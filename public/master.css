@@ -1,0 +1,86 @@
+/* 九九マスター */
+.gmaster{display:flex;align-items:center;gap:12px;width:100%;border-radius:28px;padding:14px 18px;text-align:left;color:#fff;
+  background:linear-gradient(135deg,#7b5cff,#ff6fb1);box-shadow:var(--shadow);animation:pop .4s}
+.gmaster .ic{font-size:48px;line-height:1}
+.gmaster b{display:block;font-size:clamp(21px,5.8vw,32px);white-space:nowrap}
+.gmaster>span:nth-child(2){min-width:0}
+.gmaster small{display:block;font-size:clamp(13px,3.6vw,17px);font-weight:500;opacity:.95}
+.gmaster .lv{margin-left:auto;background:#fff3;border-radius:16px;padding:4px 10px;font-size:16px;white-space:nowrap}
+.gmaster:active{transform:translateY(4px)}
+
+.mtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(17px,4.8vw,28px) !important}
+.mlv{min-width:56px;height:44px;padding:0 12px;border-radius:22px;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:16px;white-space:nowrap}
+.mscroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;max-width:680px;width:100%;margin:0 auto;padding:4px 2px 18px;-webkit-overflow-scrolling:touch}
+.mscroll>*{flex:none}
+.mreview{border-radius:24px;padding:12px 10px;font-size:clamp(17px,4.8vw,26px);white-space:nowrap;margin-top:8px;color:#fff;background:linear-gradient(135deg,#ff9a3c,#ff5b5b);box-shadow:var(--shadow);animation:bounce 1.6s infinite}
+.mreview small{font-size:.7em;opacity:.9}
+.mworld{background:#fff;border-radius:26px;box-shadow:var(--shadow);overflow:hidden;border:4px solid var(--wc)}
+.mworld.lock{filter:grayscale(1);opacity:.55}
+.mwhead{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--wc);color:#fff}
+.mwhead b{font-size:clamp(20px,5.6vw,26px)}
+.mboss{font-size:40px;line-height:1.1;position:relative}
+.msteps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.mstep{border-radius:16px;background:#fff7e3;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 rgba(120,80,30,.14)}
+.mstep .i{font-size:clamp(24px,7vw,34px);line-height:1.1}
+.mstep .n{font-size:clamp(10px,2.8vw,14px);font-weight:500;color:var(--sub);white-space:nowrap}
+.mstep.done{background:#e6f9ee}
+.mstep.now{background:#fff1b8;box-shadow:0 0 0 3px var(--yellow),0 3px 0 rgba(120,80,30,.14);animation:bounce 1.4s infinite}
+.mstep.off{opacity:.35}
+.mhyoubtn{height:60px;border-radius:30px;background:#fff;box-shadow:var(--shadow);font-size:20px}
+
+/* プレイ */
+.marea{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.mq{text-align:center;min-height:84px}
+.mq .c{font-size:clamp(16px,4.4vw,24px);color:var(--sub);min-height:1.3em}
+.mq .f{font-size:clamp(36px,10vw,62px);line-height:1.15}
+.mq .q{color:var(--orange)}
+.mans{display:flex;gap:clamp(8px,2.6vw,18px);justify-content:center;flex-wrap:wrap;min-height:90px;padding-bottom:4px}
+.mans>button{width:clamp(76px,21vw,130px);height:clamp(70px,18vw,104px);border-radius:24px;background:#fff;box-shadow:var(--shadow);font-size:clamp(32px,9vw,56px);animation:pop .3s}
+.mans>button.ok{background:var(--green);color:#fff}
+.mans>button.ng{opacity:.3}
+.mans.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;width:100%;margin:0 auto}
+.mans.pad .padv{grid-column:1/-1;height:58px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 3px var(--line);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--orange)}
+.mans.pad button{height:clamp(48px,7.2vh,64px);border-radius:16px;background:#fff;box-shadow:var(--shadow);font-size:clamp(24px,7vw,34px)}
+.mans.pad button.okb{background:var(--green);color:#fff}
+.mans.pad button:active{transform:translateY(3px)}
+@media (max-height:700px){.mans.pad button{height:44px;font-size:24px}.mans.pad .padv{height:46px;font-size:32px}.mq{min-height:70px}.mq .f{font-size:34px}}
+
+.mlyric{list-style:none;margin:0;padding:4px 0;width:min(100%,460px);display:flex;flex-direction:column;gap:4px}
+.mlyric li{background:#fff;border-radius:14px;padding:4px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;box-shadow:0 2px 0 rgba(120,80,30,.12);transition:transform .15s,background .15s}
+.mlyric li b{font-size:clamp(18px,5vw,24px)}
+.mlyric li small{font-size:clamp(12px,3.4vw,16px);color:var(--sub);font-weight:500}
+.mlyric li.now{background:var(--yellow);transform:scale(1.04)}
+.mlyric li.done{opacity:.6}
+.mlyric .ans.hide{visibility:hidden}
+
+.marena{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;width:100%}
+.mhp{width:min(70vw,320px);height:16px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.mhp div{height:100%;background:linear-gradient(90deg,#ff5b5b,#ffa53b);transition:width .35s}
+.mmon{font-size:clamp(96px,30vw,170px);line-height:1;animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.mmon.hit{animation:hit .4s}
+.mmon.bighit{animation:bighit .6s}
+@keyframes hit{20%{transform:translateX(-14px) rotate(-8deg);filter:brightness(2)}60%{transform:translateX(10px) rotate(6deg)}}
+@keyframes bighit{20%{transform:scale(.8) rotate(-15deg);filter:brightness(2.5)}50%{transform:scale(1.15) rotate(12deg)}}
+.mmon.down{animation:down .7s forwards}
+@keyframes down{to{transform:translateY(40px) rotate(90deg) scale(.4);opacity:0}}
+.mmon.run{animation:run .8s forwards}
+@keyframes run{to{transform:translateX(120vw)}}
+.mfx{position:absolute;top:30%;font-size:60px;animation:pop .3s;pointer-events:none}
+.mcombo{font-size:22px;color:#ff5b5b;min-height:1.3em}
+.mhearts{font-size:28px;letter-spacing:4px}
+body.hurt #app{animation:hurt .45s}
+@keyframes hurt{20%{background:rgba(255,80,80,.35);transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.mhint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;background:#fffdf3;border-radius:16px;padding:6px 8px;box-shadow:var(--shadow);animation:pop .3s;z-index:3}
+.mdots{background:#fff;border-radius:50%;width:54px;height:54px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;font-size:10px;line-height:1;color:#ff7a3d;box-shadow:inset 0 0 0 2px #f1e6cf;padding:6px}
+
+/* おぼえた ひょう */
+.mhyou{flex:1;min-height:0;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-content:center;width:min(100%,calc(100vh - 230px),680px);width:min(100%,calc(100dvh - 230px),680px);margin:0 auto}
+.mhyou div{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:clamp(12px,3.4vw,24px)}
+.mhyou .x{color:var(--sub)}
+.mhyou .ch{background:#e9dcc3}
+.mhyou .hd{color:#fff}
+.mhyou .cell{background:#fff;box-shadow:0 2px 0 rgba(120,80,30,.12);cursor:pointer}
+.mhyou .cell.silver{background:linear-gradient(135deg,#eef1f6,#c9d1de);color:#556}
+.mhyou .cell.gold{background:linear-gradient(135deg,#fff3a8,#ffc83d);color:#7a4a00;box-shadow:0 0 8px rgba(255,190,40,.8)}
+.mhyoucap{text-align:center;font-size:13px;color:var(--sub);padding:8px}
